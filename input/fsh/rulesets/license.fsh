@@ -5,7 +5,7 @@
 //   * insert SnomedLicense
 // The wording belongs to the publisher. Do not reword it.
 // scripts/convention-check.mjs fails when an artifact uses codes of SNOMED CT,
-// LOINC, ICD-10-GM or OPS without the matching notice.
+// LOINC, ICD-10-GM, OPS or ICD-O-3 without the matching notice.
 
 // Wording of SNOMED International, as used in the artifacts of the MII core
 // data set (mii-kds-module-template v1.0.3, input/fsh/rulesets/license.fsh).
@@ -36,9 +36,26 @@ RuleSet: Icd10GmSource
 RuleSet: OpsSource
 * ^copyright = "Herausgegeben vom Bundesinstitut für Arzneimittel und Medizinprodukte (BfArM) im Auftrag des Bundesministeriums für Gesundheit (BMG). Die Erstellung erfolgt unter Verwendung der maschinenlesbaren Fassung des Bundesinstituts für Arzneimittel und Medizinprodukte (BfArM)."
 
+// Source citation of the BfArM for the ICD-O-3, second revision 2019. Wording
+// from "Anhang zu den Downloadbedingungen für die ICD-O-3",
+// https://www.bfarm.de/SharedDocs/Downloads/DE/Kodiersysteme/klassifikationen/icd-o-3/_config/Downloadbedingungen_Anhang.html
+// (read 2026-12-25). The annex sets the statements on separate lines. They are
+// joined with full stops here. The parts that concern printed works are left
+// out. Code system: http://terminology.hl7.org/CodeSystem/icd-o-3.
+RuleSet: IcdO3Source
+* ^copyright = "Die englischsprachige Originalausgabe wurde 2019 von der Weltgesundheitsorganisation (WHO) veröffentlicht als International Classification of Diseases for Oncology (ICD-O) – 3rd Edition, 2nd Revision, 2019. © World Health Organization (WHO) 2019. Der Generaldirektor der Weltgesundheitsorganisation (WHO) hat die Übersetzungs-, Veröffentlichungs- und Verwertungsrechte für eine deutschsprachige Ausgabe an das Bundesinstitut für Arzneimittel und Medizinprodukte (BfArM) vergeben, das für die Übersetzung allein verantwortlich ist. ICD-O-3-Kodes, -Begriffe und -Texte © Bundesinstitut für Arzneimittel und Medizinprodukte (BfArM), übersetzt von der International Classification of Diseases for Oncology, 3rd Edition – ICD-O-3, herausgegeben durch die Weltgesundheitsorganisation (WHO). Herausgegeben vom Bundesinstitut für Arzneimittel und Medizinprodukte (BfArM) im Auftrag des Bundesministeriums für Gesundheit (BMG). Die Erstellung erfolgt unter Verwendung der maschinenlesbaren Fassung des Bundesinstituts für Arzneimittel und Medizinprodukte (BfArM)."
+
 // `copyright` is one field. An artifact that uses codes of several of these
 // code systems sets ^copyright by hand and joins the notices unchanged, one
 // after the other.
 //
-// TODO(MS): TNM (UICC), ICD-O-3 and Lung-RADS (ACR) have no notice here. Their
-// terms of use have not been read yet. Refer to them only until that is done.
+// No RuleSet exists for the TNM classification (UICC) and for Lung-RADS (ACR).
+// Neither publisher offers a public licence or a notice to copy (read
+// 2026-12-25, sources on the page "Terminologien und Lizenzen"). Both ask for
+// a permission request. Until the maintainer holds a written permission, an
+// artifact may bind an element to a category code such as "T1" or "4A" and
+// names the edition. It must not contain definitions, descriptors, criteria,
+// stage groupings or tables of either work.
+// TODO(MS): request permission from the UICC (tnm@uicc.org, publisher Wiley)
+// and from the ACR (form "Request Permission for Lung-RADS" on acr.org) before
+// a guide carries more than category codes.

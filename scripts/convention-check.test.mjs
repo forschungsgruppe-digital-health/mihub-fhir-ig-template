@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { check, readSushiConfig, snomedCodes } from "./convention-check.mjs";
+import { check, readGps, readSushiConfig, snomedCodes } from "./convention-check.mjs";
 
 const TEMPLATE = "https://github.com/forschungsgruppe-digital-health/ig-template-mihub/tree/v0.1.0";
 const NOTICE = "This material includes SNOMED Clinical Terms® (SNOMED CT®) ...";
@@ -134,7 +134,7 @@ test("generated-resource rules are reported as skipped without SUSHI output", ()
   fs.rmSync(path.join(root, "fsh-generated"), { recursive: true });
   const result = check(root);
   assert.deepEqual(result.errors, []);
-  assert.equal(result.skipped.length, 1);
+  assert.equal(result.skipped.filter((s) => /SUSHI/.test(s)).length, 1);
 });
 
 test("readSushiConfig reads dependencies with a version key", () => {
@@ -150,4 +150,25 @@ test("C10 asks for the notices of LOINC and the BfArM", () => {
   assert.deepEqual(rules(repo({ [f]: vs("http://fhir.de/CodeSystem/bfarm/icd-10-gm") })), ["C10"]);
   assert.deepEqual(rules(repo({ [f]: vs("http://fhir.de/CodeSystem/bfarm/ops", "LOINC is copyright") })), ["C10"]);
   assert.deepEqual(check(repo({ [f]: vs("http://fhir.de/CodeSystem/bfarm/ops", "Herausgegeben vom Bundesinstitut für Arzneimittel und Medizinprodukte (BfArM) ...") })).errors, []);
+});
+
+test("C10 asks for the source citation of the ICD-O-3", () => {
+  const f = "fsh-generated/resources/ValueSet-v.json";
+  const vs = (copyright) => JSON.stringify({ resourceType: "ValueSet", id: "mihub-vs-core-v", url: "https://mihub.digital/fhir/demo/ValueSet/mihub-vs-core-v", copyright, compose: { include: [{ system: "http://terminology.hl7.org/CodeSystem/icd-o-3", concept: [{ code: "x" }] }] } });
+  assert.deepEqual(rules(repo({ [f]: vs("Herausgegeben vom Bundesinstitut für Arzneimittel und Medizinprodukte (BfArM) ...") })), ["C10"]);
+  assert.deepEqual(check(repo({ [f]: vs("... ICD-O-3-Kodes, -Begriffe und -Texte © Bundesinstitut für Arzneimittel und Medizinprodukte (BfArM), ...") })).errors, []);
+});
+
+test("C11 checks the list against a Global Patient Set release when one is given", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "gps-"));
+  const gps = path.join(dir, "der2_Refset_GPSSimpleSnapshot_INT_20250701.txt");
+  const row = (active, code) => ["id", "20250701", active, "890195008", "787778008", code].join("\t");
+  fs.writeFileSync(gps, ["id\teffectiveTime\tactive\tmoduleId\trefsetId\treferencedComponentId", row(1, "38341003"), row(0, "254637007")].join("\r\n") + "\r\n");
+  assert.deepEqual([...readGps(gps)], ["38341003"]);
+  assert.deepEqual(check(repo(), { gpsFile: gps }).errors, []);
+  const inactive = repo({ "terminology/snomed-gps-allowlist.txt": "38341003\n254637007 # inactive member\n" });
+  assert.deepEqual(check(inactive, { gpsFile: gps }).errors.map((e) => e.split(" ")[0]), ["C11"]);
+  assert.match(check(repo(), { gpsFile: undefined }).skipped.join(" "), /SNOMED_GPS_FILE/);
+  fs.writeFileSync(gps, "a\tb\n");
+  assert.throws(() => readGps(gps), /not a refset file/);
 });
