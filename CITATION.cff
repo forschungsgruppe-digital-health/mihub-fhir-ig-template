@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this template, please cite it as below."
+title: "mihub-fhir-ig-template: template repository for the FHIR Implementation Guides of MiHUB"
+type: software
+# First author. Add further authors below, the senior author last.
+authors:
+  - given-names: Marcel
+    family-names: Susky
+    affiliation: "Forschungsgruppe Digital Health, Technische Universität Dresden"
+    orcid: "https://orcid.org/0000-0002-3906-0452"
+license: CC-BY-4.0
+repository-code: "https://github.com/forschungsgruppe-digital-health/mihub-fhir-ig-template"
+url: "https://github.com/forschungsgruppe-digital-health/mihub-fhir-ig-template"
+keywords:
+  - HL7 FHIR
+  - implementation guide
+  - IG Publisher
+  - MiHUB
+contact:
+  - name: "Forschungsgruppe Digital Health, Technische Universität Dresden"
+    email: "digital-health@tu-dresden.de"
