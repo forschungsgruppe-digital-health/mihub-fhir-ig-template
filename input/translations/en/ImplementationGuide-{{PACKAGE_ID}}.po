@@ -1,0 +1,50 @@
+# English translations of the fields of the ImplementationGuide resource.
+# Breadcrumbs, table of contents and captions render from
+# ImplementationGuide.definition.page.title.
+# msgid must equal the exact German text in sushi-config.yaml.
+# The publisher finds this file by the id of the IG. The file name must be
+# ImplementationGuide-<id>.po. scripts/new-ig.mjs renames it.
+
+#: ImplementationGuide.title
+msgid "{{IG_TITLE_DE}}"
+msgstr "{{IG_TITLE_EN}}"
+
+#: ImplementationGuide.definition.page.title
+msgid "Startseite"
+msgstr "Home"
+
+#: ImplementationGuide.definition.page.title
+msgid "Umsetzungshinweise"
+msgstr "Guidance"
+
+#: ImplementationGuide.definition.page.title
+msgid "Profile"
+msgstr "Profiles"
+
+#: ImplementationGuide.definition.page.title
+msgid "Logische Modelle"
+msgstr "Logical models"
+
+#: ImplementationGuide.definition.page.title
+msgid "Terminologien und Lizenzen"
+msgstr "Terminologies and licences"
+
+#: ImplementationGuide.definition.page.title
+msgid "Schnittstellen"
+msgstr "Interfaces"
+
+#: ImplementationGuide.definition.page.title
+msgid "Beispiele"
+msgstr "Examples"
+
+#: ImplementationGuide.definition.page.title
+msgid "Sicherheit und Datenschutz"
+msgstr "Security and privacy"
+
+#: ImplementationGuide.definition.page.title
+msgid "Änderungen"
+msgstr "Changes"
+
+#: ImplementationGuide.definition.page.title
+msgid "Hinweise zur Übersetzung"
+msgstr "Translation information"
