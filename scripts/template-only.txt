@@ -1,0 +1,12 @@
+# Files and folders that belong to the template repository only.
+# scripts/new-ig.mjs removes them from a new IG repository.
+.github/workflows/ci_build.yml
+.github/workflows/ci_validation.yml
+.github/workflows/template-selftest.yml
+docs/adr
+docs/upstream.md
+scripts/new-ig.mjs
+scripts/new-ig.test.mjs
+scripts/template-only.txt
+scripts/no-mii-resources.test.mjs
+.github/workflows/release-please.yml
