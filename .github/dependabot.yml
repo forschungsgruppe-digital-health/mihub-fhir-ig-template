@@ -1,0 +1,12 @@
+version: 2
+updates:
+  # Actions and reusable workflows are pinned to commits. Dependabot proposes
+  # the updates in one grouped pull request per week.
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions:
+        patterns: ["*"]

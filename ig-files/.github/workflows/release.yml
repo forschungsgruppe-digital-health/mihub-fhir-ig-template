@@ -1,0 +1,55 @@
+# Release Please keeps a release pull request open on main. Merging it creates
+# the tag and the GitHub release. The package of that version is then built
+# and attached to the release.
+# ENABLE_RELEASE_PLEASE=false switches the workflow off.
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  release-please:
+    if: ${{ vars.ENABLE_RELEASE_PLEASE != 'false' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        id: release
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  build:
+    needs: release-please
+    if: ${{ needs.release-please.outputs.release_created == 'true' }}
+    uses: forschungsgruppe-digital-health/mihub-fhir-ig-template/.github/workflows/ci_build.yml@{{TEMPLATE_REF}} # {{TEMPLATE_VERSION}}
+    with:
+      pre-sushi-command: bash scripts/prepare-build.sh
+
+  attach:
+    needs: [release-please, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: ig-package
+          path: dist
+      - name: Attach the package to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release-please.outputs.tag_name }}
+        run: |
+          set -euo pipefail
+          mv dist/package.tgz "dist/{{PACKAGE_ID}}-${TAG#v}.tgz"
+          gh release upload "${TAG}" "dist/{{PACKAGE_ID}}-${TAG#v}.tgz" --repo "${GITHUB_REPOSITORY}" --clobber

@@ -1,0 +1,22 @@
+# Machine-readable licence map (REUSE Specification 3.3, https://reuse.software).
+version = 1
+SPDX-PackageName = "{{REPO_NAME}}"
+SPDX-PackageSupplier = "Forschungsgruppe Digital Health, Technische Universität Dresden <digital-health@tu-dresden.de>"
+SPDX-PackageDownloadLocation = "https://github.com/forschungsgruppe-digital-health/{{REPO_NAME}}"
+
+# Content of the guide.
+[[annotations]]
+path = ["**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Forschungsgruppe Digital Health, Technische Universität Dresden"
+SPDX-License-Identifier = "{{LICENSE}}"
+
+# Tooling and repository files that come from mihub-fhir-ig-template.
+[[annotations]]
+path = ["scripts/**", ".github/**", "docs/build.md", "docs/conventions.md", "docs/workflows.md"]
+precedence = "override"
+SPDX-FileCopyrightText = [
+  "2026 Forschungsgruppe Digital Health, Technische Universität Dresden",
+  "Derived in part from: Medical Informatics Initiative, mii-kds-module-template v1.0.3, CC BY 4.0",
+]
+SPDX-License-Identifier = "CC-BY-4.0"

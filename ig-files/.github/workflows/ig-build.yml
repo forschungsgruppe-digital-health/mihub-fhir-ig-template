@@ -1,0 +1,31 @@
+# Build and validation of the IG on every push and pull request.
+# The work is done by the reusable workflows of mihub-fhir-ig-template, pinned
+# to the commit of a release. Dependabot proposes updates of the pin.
+# Variables: TX_SERVER, TX_SERVER_VALIDATION, ENABLE_VALIDATION,
+# ENABLE_CONVENTION_CHECK, ENABLE_SNAPSHOT_DEPENDENCIES. No secret is needed.
+name: IG build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ig-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    uses: forschungsgruppe-digital-health/mihub-fhir-ig-template/.github/workflows/ci_build.yml@{{TEMPLATE_REF}} # {{TEMPLATE_VERSION}}
+    with:
+      pre-sushi-command: bash scripts/prepare-build.sh
+
+  validate:
+    needs: build
+    uses: forschungsgruppe-digital-health/mihub-fhir-ig-template/.github/workflows/ci_validation.yml@{{TEMPLATE_REF}} # {{TEMPLATE_VERSION}}
+    with:
+      pre-sushi-command: bash scripts/prepare-build.sh

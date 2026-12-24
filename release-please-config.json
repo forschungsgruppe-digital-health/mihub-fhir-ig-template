@@ -1,0 +1,14 @@
+{
+  "release-type": "simple",
+  "bump-minor-pre-major": true,
+  "bump-patch-for-minor-pre-major": false,
+  "packages": {
+    ".": {
+      "release-type": "simple",
+      "release-as": "0.1.0",
+      "extra-files": [
+        { "type": "json", "path": "scripts/template-version.json", "jsonpath": "$.version" }
+      ]
+    }
+  }
+}
