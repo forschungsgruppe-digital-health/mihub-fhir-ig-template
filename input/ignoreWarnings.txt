@@ -1,0 +1,5 @@
+== Suppressed Messages ==
+
+# The IG Publisher reports an error when this file is missing.
+# Add a message only after you have confirmed that it is not a real problem.
+# Say why in a comment above the message.
