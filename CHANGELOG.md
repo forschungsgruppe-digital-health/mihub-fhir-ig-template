@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.1](https://github.com/forschungsgruppe-digital-health/mihub-fhir-ig-template/compare/v0.1.0...v0.1.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* give a new guide an empty changelog instead of the one of the template ([c45a261](https://github.com/forschungsgruppe-digital-health/mihub-fhir-ig-template/commit/c45a261d2481a180e329402d9c583fac847277c3))
+* start a new guide at 0.1.0 instead of 1.0.0 ([e0bb813](https://github.com/forschungsgruppe-digital-health/mihub-fhir-ig-template/commit/e0bb81328eaa0c9535717615660b77de0b6f84b1))
+
 ## 0.1.0 (2026-12-24)
 
 
