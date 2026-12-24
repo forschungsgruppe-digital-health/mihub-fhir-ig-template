@@ -18,6 +18,8 @@
 | `release.yml` | Release Please. After a release it builds the package and attaches it to the GitHub release |
 | `pr-title.yml` | as above |
 
+The first release of a guide is 0.1.0. `initial-version` in `release-please-config.json` sets it, because Release Please proposes 1.0.0 for a repository without a release (source: `schemas/config.json` and `src/strategies/base.ts` of googleapis/release-please, read 2026-12-25).
+
 Dependabot proposes updates of all pinned actions and of the pin to the template once a week.
 
 ## Variables
