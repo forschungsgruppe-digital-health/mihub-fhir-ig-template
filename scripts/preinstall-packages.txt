@@ -1,0 +1,12 @@
+# FHIR packages that the IG Publisher 3.x refuses as published.
+# scripts/prepare-build.sh downloads each one from the FHIR registry, checks
+# the SHA-256 of the tarball and unpacks it into the package cache without the
+# listed paths. One entry per line:
+#   <name>#<version> <sha256 of the registry tarball> <path to leave out>
+# Remove an entry when the publisher of the package has fixed it.
+#
+# de.ihe-d.terminology 3.0.1 ships a packed .git directory under
+# package/other. The publisher stops with "more than one file named
+# package/other/HEAD". It is a transitive dependency of de.gematik.isik and of
+# modules of the MII core data set. Checked on 2026-12-24.
+de.ihe-d.terminology#3.0.1 c0e90a5c42a50dbc02eceb4e6121a4b8e0cc208ab3ca6e0102d279d6a681b4b9 package/other
