@@ -19,9 +19,12 @@
 //       .po file is named after the id of the IG
 //   C8  resource ids follow mihub-<kind>-<module>-<name>, at most 64 characters
 //   C9  canonical URLs of the resources start with the canonical of the IG
-//   C10 every artifact with codes of SNOMED CT, LOINC, ICD-10-GM or OPS
+//   C10 every artifact with codes of SNOMED CT, LOINC, ICD-10-GM, OPS or
+//       ICD-O-3
 //       carries the notice of the publisher
-//   C11 every SNOMED CT code is in terminology/snomed-gps-allowlist.txt
+//   C11 every SNOMED CT code is in terminology/snomed-gps-allowlist.txt.
+//       With SNOMED_GPS_FILE or --gps-file every listed code must also be an
+//       active member of that Global Patient Set release
 //   C12 workflows pin actions to a commit and never call a workflow or
 //       action of the Medical Informatics Initiative
 import fs from "node:fs";
@@ -37,6 +40,7 @@ export const NOTICES = [
   { system: "http://loinc.org", name: "LOINC", marker: /LOINC is copyright/, ruleset: "LoincLicense" },
   { system: "http://fhir.de/CodeSystem/bfarm/icd-10-gm", name: "ICD-10-GM", marker: /Bundesinstitut für Arzneimittel und Medizinprodukte/, ruleset: "Icd10GmSource" },
   { system: "http://fhir.de/CodeSystem/bfarm/ops", name: "OPS", marker: /Bundesinstitut für Arzneimittel und Medizinprodukte/, ruleset: "OpsSource" },
+  { system: "http://terminology.hl7.org/CodeSystem/icd-o-3", name: "ICD-O-3", marker: /ICD-O-3-Kodes, -Begriffe und -Texte © Bundesinstitut für Arzneimittel und Medizinprodukte/, ruleset: "IcdO3Source" },
 ];
 const FLOATING = /^(current|latest|dev|cibuild|.*\.x)$/i;
 const PLACEHOLDER = /\{\{[A-Z][A-Z0-9_]*\}\}/;
@@ -120,7 +124,20 @@ export function readAllowlist(file) {
   return new Set(fs.readFileSync(file, "utf8").split("\n").map((l) => l.replace(/#.*$/, "").trim()).filter(Boolean));
 }
 
-export function check(root) {
+// Reads the simple refset file of a Global Patient Set release
+// (der2_Refset_GPSSimpleSnapshot_INT_<date>.txt) and returns the active codes.
+// The file stays outside the repository.
+export function readGps(file) {
+  const lines = fs.readFileSync(file, "utf8").split(/\r?\n/);
+  const head = lines[0].split("\t");
+  const active = head.indexOf("active"); const code = head.indexOf("referencedComponentId");
+  if (active < 0 || code < 0) throw new Error(`${file} is not a refset file of the Global Patient Set`);
+  const out = new Set();
+  for (const line of lines.slice(1)) { const c = line.split("\t"); if (c[active] === "1") out.add(c[code]); }
+  return out;
+}
+
+export function check(root, { gpsFile = process.env.SNOMED_GPS_FILE } = {}) {
   const errors = []; const skipped = [];
   const err = (rule, msg) => errors.push(`${rule} ${msg}`);
   const read = (rel) => fs.readFileSync(path.join(root, rel), "utf8");
@@ -180,6 +197,10 @@ export function check(root) {
 
   // C8 to C11 on generated resources
   const allow = readAllowlist(path.join(root, "terminology/snomed-gps-allowlist.txt"));
+  if (gpsFile) {
+    const gps = readGps(gpsFile);
+    for (const code of allow) if (!gps.has(code)) err("C11", `terminology/snomed-gps-allowlist.txt: ${code} is not an active member of the Global Patient Set in ${path.basename(gpsFile)}`);
+  } else if (allow.size) skipped.push("C11 against a Global Patient Set release: set SNOMED_GPS_FILE or pass --gps-file");
   const checkSnomed = (rel, json, isConformance) => {
     const found = snomedCodes(json);
     if (!found.codes.size && !found.filters) return;
@@ -246,7 +267,8 @@ export function check(root) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const i = process.argv.indexOf("--root");
   const root = path.resolve(i > 0 ? process.argv[i + 1] : path.join(path.dirname(fileURLToPath(import.meta.url)), ".."));
-  const { errors, skipped } = check(root);
+  const g = process.argv.indexOf("--gps-file");
+  const { errors, skipped } = check(root, g > 0 ? { gpsFile: path.resolve(process.argv[g + 1]) } : {});
   skipped.forEach((s) => console.log(`skipped: ${s}`));
   errors.forEach((e) => console.error(`error: ${e}`));
   console.log(errors.length ? `${errors.length} convention error(s).` : "Convention check passed.");

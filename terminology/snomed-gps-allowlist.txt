@@ -6,11 +6,14 @@
 # code that is not listed here.
 #
 # Add a code only after you have found it in the current GPS release of
-# SNOMED International. Name the GPS release in the commit message.
+# SNOMED International. Name the GPS release in the commit message. Check the
+# list with: node scripts/convention-check.mjs --gps-file <refset file>
+# The GPS release stays outside the repository.
 #
 # Source of the GPS: https://www.snomed.org/gps (download after registration).
 # Licence of the GPS: Creative Commons Attribution-NoDerivatives 4.0
-# International (read on 2026-12-24).
+# International (read on 2026-12-24). The readme of the release package names
+# the SNOMED CT Affiliate License.
 # This file is not a copy of the GPS. It lists only the codes this repository
 # uses.
 # TODO(MS): the licence does not allow distributing a modified version of the
