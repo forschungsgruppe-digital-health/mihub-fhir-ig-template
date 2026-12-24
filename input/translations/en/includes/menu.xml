@@ -1,0 +1,26 @@
+<!-- English menu. Source: input/includes/menu.xml. -->
+<ul xmlns="http://www.w3.org/1999/xhtml" class="nav navbar-nav">
+  <li><a href="index.html">Home</a></li>
+  <li><a href="guidance.html">Guidance</a></li>
+  <li class="dropdown">
+    <a data-toggle="dropdown" href="artifacts.html" class="dropdown-toggle">Artifacts<b class="caret"></b></a>
+    <ul class="dropdown-menu">
+      <li><a href="profiles.html">Profiles</a></li>
+      <li><a href="extensions.html">Extensions</a></li>
+      <li><a href="logical-models.html">Logical models</a></li>
+      <li><a href="terminology.html">Terminologies and licences</a></li>
+      <li><a href="examples.html">Examples</a></li>
+      <li><a href="artifacts.html">All artifacts</a></li>
+    </ul>
+  </li>
+  <li><a href="interfaces.html">Interfaces</a></li>
+  <li class="dropdown">
+    <a data-toggle="dropdown" href="downloads.html" class="dropdown-toggle">More<b class="caret"></b></a>
+    <ul class="dropdown-menu">
+      <li><a href="security-and-privacy.html">Security and privacy</a></li>
+      <li><a href="downloads.html">Downloads</a></li>
+      <li><a href="changes.html">Changes</a></li>
+      <li><a href="translationinfo.html">Translation information</a></li>
+    </ul>
+  </li>
+</ul>
