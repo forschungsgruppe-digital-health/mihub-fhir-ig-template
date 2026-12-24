@@ -19,7 +19,8 @@
 //       .po file is named after the id of the IG
 //   C8  resource ids follow mihub-<kind>-<module>-<name>, at most 64 characters
 //   C9  canonical URLs of the resources start with the canonical of the IG
-//   C10 every artifact with SNOMED CT codes carries the SNOMED notice
+//   C10 every artifact with codes of SNOMED CT, LOINC, ICD-10-GM or OPS
+//       carries the notice of the publisher
 //   C11 every SNOMED CT code is in terminology/snomed-gps-allowlist.txt
 //   C12 workflows pin actions to a commit and never call a workflow or
 //       action of the Medical Informatics Initiative
@@ -31,6 +32,12 @@ export const CANONICAL_BASE = "https://mihub.digital/fhir/";
 export const TEMPLATE_URL = /^https:\/\/github\.com\/forschungsgruppe-digital-health\/ig-template-mihub\/tree\/v\d+\.\d+\.\d+$/;
 export const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-(alpha|ballot|rc)\.[1-9]\d*)?$/;
 export const SNOMED = "http://snomed.info/sct";
+// Code systems whose publishers ask for a notice. SNOMED CT is handled with the allowlist.
+export const NOTICES = [
+  { system: "http://loinc.org", name: "LOINC", marker: /LOINC is copyright/, ruleset: "LoincLicense" },
+  { system: "http://fhir.de/CodeSystem/bfarm/icd-10-gm", name: "ICD-10-GM", marker: /Bundesinstitut für Arzneimittel und Medizinprodukte/, ruleset: "Icd10GmSource" },
+  { system: "http://fhir.de/CodeSystem/bfarm/ops", name: "OPS", marker: /Bundesinstitut für Arzneimittel und Medizinprodukte/, ruleset: "OpsSource" },
+];
 const FLOATING = /^(current|latest|dev|cibuild|.*\.x)$/i;
 const PLACEHOLDER = /\{\{[A-Z][A-Z0-9_]*\}\}/;
 
@@ -180,6 +187,12 @@ export function check(root) {
     for (const code of found.codes) if (!allow.has(code)) err("C11", `${rel}: SNOMED CT code ${code} is not in terminology/snomed-gps-allowlist.txt`);
     if (found.filters) err("C11", `${rel}: ${found.filters} SNOMED CT filter(s) or whole-system include(s) cannot be checked against the Global Patient Set. List the codes instead.`);
   };
+  const checkNotices = (rel, json) => {
+    const text = JSON.stringify(json);
+    for (const n of NOTICES) {
+      if (text.includes(`"${n.system}"`) && !n.marker.test(json.copyright ?? "")) err("C10", `${rel}: uses codes of ${n.name} without the notice of the publisher (insert ${n.ruleset})`);
+    }
+  };
   const generated = "fsh-generated/resources";
   if (!exists(generated)) skipped.push("C8, C9, C10, C11 on generated resources: run SUSHI first");
   else {
@@ -206,6 +219,7 @@ export function check(root) {
         if (!special.includes(json.url)) err("C9", `${file}: url "${json.url}" is outside ${cfg.canonical} and not listed under special-url`);
       }
       checkSnomed(file, json, isConformance);
+      if (isConformance) checkNotices(file, json);
     }
   }
   for (const file of listFiles(root, (f) => f.endsWith(".json"), "input/resources")) {

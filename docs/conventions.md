@@ -38,7 +38,7 @@ German is the default language of the IG and the binding text. English is a comp
 ## Terminology and licences (C10, C11)
 
 1. Check the licence of a code system before you use it. Record publisher, licence, source and what implementers need on the page `terminology.md`.
-2. An artifact that uses codes of SNOMED CT inserts the RuleSet `SnomedLicense`. The wording belongs to SNOMED International.
+2. An artifact that uses codes of SNOMED CT, LOINC, ICD-10-GM or OPS carries the notice of the publisher in `copyright`. The RuleSets `SnomedLicense`, `LoincLicense`, `Icd10GmSource` and `OpsSource` hold the wording. It belongs to the publishers. `copyright` is one field: for several code systems join the notices unchanged.
 3. From SNOMED CT only codes of the Global Patient Set. Every SNOMED CT code in generated resources, in `input/resources` and in pages must be listed in `terminology/snomed-gps-allowlist.txt`. Filters and includes of the whole code system fail, because they cannot be checked against the list. For a concept outside the Global Patient Set use another code system or leave `TODO(MS)`.
 4. No full content of code systems that require a licence in the repository. Refer to codes. Never commit `input-cache/` or a terminology cache.
 5. Download conditions of third parties are accepted by the maintainer only and recorded in an ADR.

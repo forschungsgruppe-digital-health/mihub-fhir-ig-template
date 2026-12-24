@@ -7,4 +7,11 @@
 #
 # Add a code only after you have found it in the current GPS release of
 # SNOMED International. Name the GPS release in the commit message.
-# TODO(MS): source and licence of the GPS list have not been checked yet.
+#
+# Source of the GPS: https://www.snomed.org/gps (download after registration).
+# Licence of the GPS: Creative Commons Attribution-NoDerivatives 4.0
+# International (read on 2026-12-24).
+# This file is not a copy of the GPS. It lists only the codes this repository
+# uses.
+# TODO(MS): the licence does not allow distributing a modified version of the
+# GPS. Have the legal office confirm that a list of single codes is fine.

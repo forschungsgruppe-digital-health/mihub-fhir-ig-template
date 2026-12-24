@@ -141,3 +141,13 @@ test("readSushiConfig reads dependencies with a version key", () => {
   const cfg = readSushiConfig("dependencies:\n  a.b:\n    version: 1.0.0\n    id: x\n  c.d: 2.0.0\n");
   assert.deepEqual(cfg.dependencies, { "a.b": "1.0.0", "c.d": "2.0.0" });
 });
+
+test("C10 asks for the notices of LOINC and the BfArM", () => {
+  const f = "fsh-generated/resources/ValueSet-v.json";
+  const vs = (system, copyright) => JSON.stringify({ resourceType: "ValueSet", id: "mihub-vs-core-v", url: "https://mihub.digital/fhir/demo/ValueSet/mihub-vs-core-v", copyright, compose: { include: [{ system, concept: [{ code: "x" }] }] } });
+  assert.deepEqual(rules(repo({ [f]: vs("http://loinc.org") })), ["C10"]);
+  assert.deepEqual(check(repo({ [f]: vs("http://loinc.org", "This material contains content from LOINC (http://loinc.org). LOINC is copyright © Regenstrief Institute, Inc. ...") })).errors, []);
+  assert.deepEqual(rules(repo({ [f]: vs("http://fhir.de/CodeSystem/bfarm/icd-10-gm") })), ["C10"]);
+  assert.deepEqual(rules(repo({ [f]: vs("http://fhir.de/CodeSystem/bfarm/ops", "LOINC is copyright") })), ["C10"]);
+  assert.deepEqual(check(repo({ [f]: vs("http://fhir.de/CodeSystem/bfarm/ops", "Herausgegeben vom Bundesinstitut für Arzneimittel und Medizinprodukte (BfArM) ...") })).errors, []);
+});
