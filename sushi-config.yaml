@@ -1,0 +1,73 @@
+# Configuration of the Implementation Guide. SUSHI generates the
+# ImplementationGuide resource from this file.
+#
+# id equals packageId. The translation catalogue
+# input/translations/en/ImplementationGuide-<id>.po is found by this id.
+id: {{PACKAGE_ID}}
+packageId: {{PACKAGE_ID}}
+# Canonical base https://mihub.digital/fhir/<slug>. The website a build is
+# served from may differ. Never point the canonical at github.io.
+canonical: {{CANONICAL}}
+name: {{IG_NAME}}
+# German is the default language of the IG. The English title is in the .po
+# file under input/translations/en.
+title: "{{IG_TITLE_DE}}"
+description: "TODO(MS): Beschreibung des Leitfadens in einem Satz."
+status: draft
+# SemVer. Release Please writes this line. Pre-releases use -alpha.N,
+# -ballot.N or -rc.N only.
+version: {{VERSION}} # x-release-please-version
+releaseLabel: ci-build
+fhirVersion: 4.0.1
+license: {{LICENSE}}
+copyrightYear: 2026+
+publisher:
+  name: MiHUB – Medical Informatics Hub (Forschungsgruppe Digital Health, TU Dresden)
+  url: https://mihub.digital
+jurisdiction: urn:iso:std:iso:3166#DE "Germany"
+
+# Dependencies carry exact versions. No "current", "latest" or "dev".
+# Verified against the FHIR registry on 2026-12-24:
+#   de.basisprofil.r4: 1.6.0
+#   de.gematik.isik: 6.0.0        ships no snapshots, see docs/build.md
+#   hl7.fhir.uv.sdc: 4.0.0
+# Modules of the MII core data set are allowed as package dependencies. Do not
+# copy files from their repositories. See docs/adr/0001.
+dependencies: {}
+
+parameters:
+  # German is the default language. English is a complete translation.
+  i18n-default-lang: de
+  i18n-lang:
+    - en
+  translation-sources:
+    - input/translations/en
+  # A canonical outside the IG base needs an entry here:
+  # special-url:
+  #   - https://mihub.digital/fhir/<other>/StructureDefinition/<id>
+
+pages:
+  index.md:
+    title: Startseite
+  guidance.md:
+    title: Umsetzungshinweise
+  profiles.md:
+    title: Profile
+  extensions.md:
+    title: Extensions
+  logical-models.md:
+    title: Logische Modelle
+  terminology.md:
+    title: Terminologien und Lizenzen
+  interfaces.md:
+    title: Schnittstellen
+  examples.md:
+    title: Beispiele
+  security-and-privacy.md:
+    title: Sicherheit und Datenschutz
+  downloads.md:
+    title: Downloads
+  changes.md:
+    title: Änderungen
+  translationinfo.md:
+    title: Hinweise zur Übersetzung

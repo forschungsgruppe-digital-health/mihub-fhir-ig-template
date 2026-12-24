@@ -1,0 +1,27 @@
+<!-- Menu in the default language of the IG (German). The English menu is
+     input/translations/en/includes/menu.xml. Keep both in step. -->
+<ul xmlns="http://www.w3.org/1999/xhtml" class="nav navbar-nav">
+  <li><a href="index.html">Startseite</a></li>
+  <li><a href="guidance.html">Umsetzungshinweise</a></li>
+  <li class="dropdown">
+    <a data-toggle="dropdown" href="artifacts.html" class="dropdown-toggle">Artefakte<b class="caret"></b></a>
+    <ul class="dropdown-menu">
+      <li><a href="profiles.html">Profile</a></li>
+      <li><a href="extensions.html">Extensions</a></li>
+      <li><a href="logical-models.html">Logische Modelle</a></li>
+      <li><a href="terminology.html">Terminologien und Lizenzen</a></li>
+      <li><a href="examples.html">Beispiele</a></li>
+      <li><a href="artifacts.html">Alle Artefakte</a></li>
+    </ul>
+  </li>
+  <li><a href="interfaces.html">Schnittstellen</a></li>
+  <li class="dropdown">
+    <a data-toggle="dropdown" href="downloads.html" class="dropdown-toggle">Mehr<b class="caret"></b></a>
+    <ul class="dropdown-menu">
+      <li><a href="security-and-privacy.html">Sicherheit und Datenschutz</a></li>
+      <li><a href="downloads.html">Downloads</a></li>
+      <li><a href="changes.html">Änderungen</a></li>
+      <li><a href="translationinfo.html">Hinweise zur Übersetzung</a></li>
+    </ul>
+  </li>
+</ul>

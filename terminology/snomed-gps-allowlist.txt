@@ -1,0 +1,10 @@
+# SNOMED CT codes this repository may contain. One code per line, an optional
+# comment after "#".
+#
+# Rule: only codes of the SNOMED CT Global Patient Set (GPS) appear in sources
+# and generated files. scripts/convention-check.mjs fails on every SNOMED CT
+# code that is not listed here.
+#
+# Add a code only after you have found it in the current GPS release of
+# SNOMED International. Name the GPS release in the commit message.
+# TODO(MS): source and licence of the GPS list have not been checked yet.
