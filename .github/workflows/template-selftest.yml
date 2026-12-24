@@ -1,0 +1,45 @@
+# Template repository only. Proves on every push that the template still
+# turns into an IG that builds: unit tests, then a build and a validation of
+# the self-check IG that scripts/new-ig.mjs --self-check creates in the
+# workspace. scripts/new-ig.mjs removes this file from a new IG repository.
+name: Template self-test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: selftest-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "22"
+      - name: Unit tests
+        run: node --test scripts/*.test.mjs
+
+  build:
+    needs: tests
+    uses: ./.github/workflows/ci_build.yml
+    with:
+      template-self-check: true
+      upload-site: false
+
+  validate:
+    needs: build
+    uses: ./.github/workflows/ci_validation.yml
+    with:
+      template-self-check: true

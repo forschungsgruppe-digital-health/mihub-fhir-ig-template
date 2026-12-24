@@ -1,0 +1,14 @@
+{
+  "release-type": "simple",
+  "bump-minor-pre-major": true,
+  "bump-patch-for-minor-pre-major": false,
+  "packages": {
+    ".": {
+      "release-type": "simple",
+      "extra-files": [
+        { "type": "generic", "path": "sushi-config.yaml" },
+        { "type": "generic", "path": "CITATION.cff" }
+      ]
+    }
+  }
+}

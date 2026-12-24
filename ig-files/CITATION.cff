@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this implementation guide, please cite it as below."
+title: "{{IG_TITLE_EN}}"
+type: dataset
+authors:
+  - name: "Forschungsgruppe Digital Health, Technische Universität Dresden"
+    email: "digital-health@tu-dresden.de"
+# TODO(MS): add the persons who author this guide, with affiliation and ORCID.
+license: {{LICENSE}}
+repository-code: "https://github.com/forschungsgruppe-digital-health/{{REPO_NAME}}"
+url: "{{CANONICAL}}"
+version: "{{VERSION}}" # x-release-please-version
+keywords:
+  - HL7 FHIR
+  - implementation guide
+  - MiHUB
+contact:
+  - name: "Forschungsgruppe Digital Health, Technische Universität Dresden"
+    email: "digital-health@tu-dresden.de"

@@ -1,0 +1,201 @@
+# Reusable build of a MiHUB FHIR IG: prepare, SUSHI, IG Publisher, QA gate.
+#
+# Callers are the IG repositories. They pin this file to the commit of a
+# release of mihub-fhir-ig-template:
+#
+#   jobs:
+#     build:
+#       uses: forschungsgruppe-digital-health/mihub-fhir-ig-template/.github/workflows/ci_build.yml@<commit> # vX.Y.Z
+#
+# The workflow runs in the checkout of the CALLER. It needs no secret.
+#
+# Terminology: one public server without credentials. Default is
+# https://tx.fhir.org, which routes German terminologies to tx.fhir.de. The
+# repository or organisation variable TX_SERVER overrides it.
+#
+# Tool versions are pinned in the env: block below. scripts/toolchain.env
+# carries the same values for local builds. scripts/toolchain-pins.test.mjs
+# fails when they differ.
+#
+# Artifacts: "ig-package" (package.tgz, read by ci_validation.yml), "ig-qa"
+# (QA report) and "ig-site" (the rendered guide).
+name: IG build (reusable)
+
+on:
+  workflow_call:
+    inputs:
+      pre-sushi-command:
+        description: Command that runs before SUSHI.
+        type: string
+        default: bash scripts/prepare-build.sh
+      max-qa-errors:
+        description: The build fails when the IG Publisher reports more errors than this.
+        type: number
+        default: 0
+      template-self-check:
+        description: Template repository only. Replaces the placeholders in the workspace before the build.
+        type: boolean
+        default: false
+      upload-site:
+        description: Upload the rendered guide as artifact "ig-site".
+        type: boolean
+        default: true
+    outputs:
+      qa-errors:
+        description: Number of errors the IG Publisher reported.
+        value: ${{ jobs.build.outputs.qa-errors }}
+
+permissions:
+  contents: read
+
+env:
+  PUBLISHER_VERSION: "3.0.11"
+  PUBLISHER_SHA256: "7aa946c1f0d8c6fd46d7c3ce6b3fdde467f75030334c9191c11d5c4217b1131b"
+  SUSHI_VERSION: "3.21.1"
+  JEKYLL_VERSION: "4.4.1"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    outputs:
+      qa-errors: ${{ steps.qa.outputs.errors }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "22"
+
+      - name: Set up Java
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@95ef2b042f9d7a56d8268cba8559e2842e2ad01b # v1.321.0
+        with:
+          ruby-version: "3.3"
+
+      - name: Install Jekyll and Graphviz
+        run: |
+          gem install jekyll -v "${JEKYLL_VERSION}"
+          sudo apt-get update
+          sudo apt-get install -y graphviz
+
+      - name: Replace placeholders (template repository only)
+        if: ${{ inputs.template-self-check }}
+        run: node scripts/new-ig.mjs --self-check
+
+      - name: Prepare the build
+        env:
+          PRE_SUSHI_COMMAND: ${{ inputs.pre-sushi-command }}
+        run: |
+          set -euo pipefail
+          bash -c "${PRE_SUSHI_COMMAND}"
+
+      # Some packages ship StructureDefinitions without a snapshot
+      # (de.gematik.isik 6.0.0). SUSHI cannot derive from them. The tool
+      # installs the dependencies of sushi-config.yaml and writes the missing
+      # snapshots into the package cache. ENABLE_SNAPSHOT_DEPENDENCIES=false
+      # skips the step. The package cache is never cached between runs.
+      - name: Install dependencies and generate missing snapshots
+        if: ${{ vars.ENABLE_SNAPSHOT_DEPENDENCIES != 'false' }}
+        uses: Gefyra/fhir-pkg-tool@7673ac0d19369660af993cd324d840b312708ffc # v0.5.0
+        with:
+          sushi-deps-file: sushi-config.yaml
+          cache: "false"
+
+      - name: SUSHI
+        run: |
+          set -euo pipefail
+          npm install --global "fsh-sushi@${SUSHI_VERSION}"
+          sushi .
+          test -d fsh-generated/resources
+
+      - name: Convention check
+        if: ${{ vars.ENABLE_CONVENTION_CHECK != 'false' }}
+        run: node scripts/convention-check.mjs
+
+      - name: Select the terminology server
+        id: tx
+        env:
+          TX_SERVER: ${{ vars.TX_SERVER }}
+        run: |
+          set -euo pipefail
+          tx="${TX_SERVER:-https://tx.fhir.org}"
+          case "${tx}" in
+            https://*) ;;
+            *) echo "::error::TX_SERVER must be an https URL."; exit 1 ;;
+          esac
+          echo "tx=${tx}" >> "${GITHUB_OUTPUT}"
+          echo "Terminology server: ${tx}" >> "${GITHUB_STEP_SUMMARY}"
+
+      - name: IG Publisher
+        env:
+          TX: ${{ steps.tx.outputs.tx }}
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error \
+            "https://github.com/HL7/fhir-ig-publisher/releases/download/${PUBLISHER_VERSION}/publisher.jar" \
+            --output "${RUNNER_TEMP}/publisher.jar"
+          echo "${PUBLISHER_SHA256}  ${RUNNER_TEMP}/publisher.jar" | sha256sum --check
+          java -Xmx6g -jar "${RUNNER_TEMP}/publisher.jar" -ig ig.ini -tx "${TX}" \
+            -fhir-settings "${GITHUB_WORKSPACE}/.github/fhir-settings.json"
+          test -s output/index.html
+          test -s output/package.tgz
+
+      - name: QA gate
+        id: qa
+        if: ${{ !cancelled() && hashFiles('output/qa.json') != '' }}
+        env:
+          MAX_ERRORS: ${{ inputs.max-qa-errors }}
+        run: |
+          set -euo pipefail
+          errs="$(jq -r '.errs // 0' output/qa.json)"
+          warns="$(jq -r '.warnings // 0' output/qa.json)"
+          links="$(jq -r '.links // 0' output/qa.json)"
+          echo "errors=${errs}" >> "${GITHUB_OUTPUT}"
+          {
+            echo "### IG Publisher QA"
+            echo "| Errors | Warnings | Broken links | Allowed errors |"
+            echo "| --- | --- | --- | --- |"
+            echo "| ${errs} | ${warns} | ${links} | ${MAX_ERRORS} |"
+          } >> "${GITHUB_STEP_SUMMARY}"
+          if [ "${errs}" -gt "${MAX_ERRORS}" ]; then
+            echo "::error::The IG Publisher reports ${errs} error(s), allowed are ${MAX_ERRORS}. See the artifact ig-qa."
+            exit 1
+          fi
+
+      - name: Upload the package
+        if: ${{ !cancelled() && hashFiles('output/package.tgz') != '' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: ig-package
+          path: output/package.tgz
+          retention-days: 14
+
+      - name: Upload the QA report
+        if: ${{ !cancelled() && hashFiles('output/qa.json') != '' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: ig-qa
+          path: |
+            output/qa.html
+            output/qa.json
+            output/qa.txt
+            output/qa.min.html
+          retention-days: 14
+
+      - name: Upload the rendered guide
+        if: ${{ inputs.upload-site && !cancelled() && hashFiles('output/index.html') != '' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: ig-site
+          path: output
+          retention-days: 7
