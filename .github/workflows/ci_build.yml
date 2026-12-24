@@ -67,18 +67,18 @@ jobs:
           persist-credentials: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
 
       - name: Set up Java
-        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "17"
 
       - name: Set up Ruby
-        uses: ruby/setup-ruby@95ef2b042f9d7a56d8268cba8559e2842e2ad01b # v1.321.0
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           ruby-version: "3.3"
 
@@ -106,7 +106,7 @@ jobs:
       # skips the step. The package cache is never cached between runs.
       - name: Install dependencies and generate missing snapshots
         if: ${{ vars.ENABLE_SNAPSHOT_DEPENDENCIES != 'false' }}
-        uses: Gefyra/fhir-pkg-tool@7673ac0d19369660af993cd324d840b312708ffc # v0.5.0
+        uses: Gefyra/fhir-pkg-tool@9ca059549c231632f39840981d0dea5b44206aa3 # v0.5.1
         with:
           sushi-deps-file: sushi-config.yaml
           cache: "false"
@@ -174,7 +174,7 @@ jobs:
 
       - name: Upload the package
         if: ${{ !cancelled() && hashFiles('output/package.tgz') != '' }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ig-package
           path: output/package.tgz
@@ -182,7 +182,7 @@ jobs:
 
       - name: Upload the QA report
         if: ${{ !cancelled() && hashFiles('output/qa.json') != '' }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ig-qa
           path: |
@@ -194,7 +194,7 @@ jobs:
 
       - name: Upload the rendered guide
         if: ${{ inputs.upload-site && !cancelled() && hashFiles('output/index.html') != '' }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ig-site
           path: output
