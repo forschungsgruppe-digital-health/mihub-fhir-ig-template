@@ -1,0 +1,56 @@
+# Conventions
+
+`node scripts/convention-check.mjs` checks the rules marked C1 to C12. Run SUSHI first.
+
+## Identifiers (C8, C9)
+
+| Thing | Rule | Example |
+| --- | --- | --- |
+| Package id and id of the IG | `de.mihub.<slug>` | `de.mihub.lung-cancer-pathway` |
+| Canonical | `https://mihub.digital/fhir/<slug>` (C3) | |
+| Resource id | `mihub-<kind>-<module>-<name>`, lowercase, at most 64 characters | `mihub-pr-screening-smoking-status` |
+| Resource name | English, `MiHUB_<KIND>_<Module>_<Name>` | `MiHUB_PR_Screening_SmokingStatus` |
+
+Kinds: `pr` profile, `ext` extension, `lm` logical model, `vs` ValueSet, `cs` CodeSystem, `cm` ConceptMap, `sm` StructureMap, `pd` PlanDefinition, `ad` ActivityDefinition, `qst` Questionnaire, `cps` CapabilityStatement, `od` OperationDefinition, `exa` example and every other instance.
+
+A resource whose canonical lies outside the canonical of the IG needs an entry under `special-url` in `sushi-config.yaml`.
+
+## Versions (C2, C5)
+
+SemVer. Pre-releases are `-alpha.N`, `-ballot.N` and `-rc.N` and nothing else, so that versions sort correctly. Release Please writes the version. While the major version is 0, a breaking change raises the minor version.
+
+Dependencies carry exact versions. `current`, `latest`, `dev` and `x` ranges fail the check.
+
+## Language (C4, C7)
+
+German is the default language of the IG and the binding text. English is a complete translation.
+
+- German pages are in `input/pagecontent`. Every page has an English page of the same name in `input/translations/en/pagecontent`.
+- The menu exists twice: `input/includes/menu.xml` and `input/translations/en/includes/menu.xml`.
+- Titles of the IG and of the pages are translated in `input/translations/en/ImplementationGuide-<id>.po`. The `msgid` must equal the German text in `sushi-config.yaml`. The publisher finds the file by its name. A wrong name is not reported by the publisher, which is why the check looks for it.
+- Titles and descriptions of artifacts are German. The RuleSet `Translation` adds the English text.
+- Names of resources, ids and elements are English.
+
+## Template (C6)
+
+`ig.ini` names `ig-template-mihub` by the URL of a release tag. The same URL is listed under `trustedTemplates` in `.github/fhir-settings.json`. No branch, no `#current`, no local copy.
+
+## Terminology and licences (C10, C11)
+
+1. Check the licence of a code system before you use it. Record publisher, licence, source and what implementers need on the page `terminology.md`.
+2. An artifact that uses codes of SNOMED CT inserts the RuleSet `SnomedLicense`. The wording belongs to SNOMED International.
+3. From SNOMED CT only codes of the Global Patient Set. Every SNOMED CT code in generated resources, in `input/resources` and in pages must be listed in `terminology/snomed-gps-allowlist.txt`. Filters and includes of the whole code system fail, because they cannot be checked against the list. For a concept outside the Global Patient Set use another code system or leave `TODO(MS)`.
+4. No full content of code systems that require a licence in the repository. Refer to codes. Never commit `input-cache/` or a terminology cache.
+5. Download conditions of third parties are accepted by the maintainer only and recorded in an ADR.
+
+## Workflows (C12)
+
+Actions and reusable workflows are pinned to a full commit SHA with the version as comment. No workflow refers to a repository of the Medical Informatics Initiative.
+
+## Placeholders (C1)
+
+No placeholder in double curly braces is left after `scripts/new-ig.mjs` has run.
+
+## Open content
+
+What is not known stays as `TODO(MS): ...` or `TODO(Partner: <short name>)`. Do not guess identifiers, codes, persons, licences or approvals. A module without confirmation by its domain experts stays in status `draft`.
