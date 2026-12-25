@@ -13,3 +13,4 @@ Each record states context, decision and consequences. An accepted record is not
 | [0007](0007-terminology-servers.md) | Terminology servers |
 | [0008](0008-licences-of-terminologies.md) | Licences of terminologies |
 | [0009](0009-publication.md) | Publication |
+| [0010](0010-identifiers-of-logical-models.md) | Identifiers of logical models |

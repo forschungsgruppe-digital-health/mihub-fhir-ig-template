@@ -96,6 +96,19 @@ test("C8 rejects wrong ids", () => {
   assert.deepEqual(check(repo({ [f]: sd({ id: "mihub-ext-core-flag", type: "Extension", kind: "complex-type", url }) })).errors, []);
 });
 
+test("C8 asks for one UpperCamelCase word for logical models", () => {
+  const f = "fsh-generated/resources/StructureDefinition-x.json";
+  const base = "https://mihub.digital/fhir/demo/StructureDefinition/";
+  const lm = (id, o = {}) => repo({ [f]: sd({ id, name: id, kind: "logical", url: base + id, type: base + id, ...o }) });
+  assert.deepEqual(check(lm("MiHUBCoreDataElements")).errors, []);
+  for (const id of ["mihub-lm-core-data-elements", "MiHUB_LM_Core", "MiHUBCore", "CoreDataElements", "MiHUBcoreData"]) assert.ok(rules(lm(id)).includes("C8"), id);
+  assert.deepEqual(rules(lm("MiHUBCoreDataElements", { name: "MiHUB_LM_Core_DataElements" })), ["C8"]);
+  assert.deepEqual(rules(lm("MiHUBCoreDataElements", { type: `${base}DataElements` })), ["C8"]);
+  assert.deepEqual(rules(lm("MiHUBCoreDataElements", { url: `${base}DataElements` })), ["C8"]);
+  // The word pattern is for logical models only.
+  assert.ok(rules(repo({ [f]: sd({ id: "MiHUBCorePatient", name: "MiHUBCorePatient", url: `${base}MiHUBCorePatient` }) })).includes("C8"));
+});
+
 test("C9 rejects a canonical outside the IG unless it is a special-url", () => {
   const f = "fsh-generated/resources/StructureDefinition-x.json";
   const other = "https://mihub.digital/fhir/other/StructureDefinition/mihub-pr-core-x";
