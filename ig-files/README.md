@@ -1,5 +1,12 @@
 # {{IG_TITLE_EN}}
 
+> **Not for production use — AI-generated working basis.** This implementation guide was
+> created by *vibe coding* with an AI coding agent, not by *augmented coding*:
+> the content, scripts, workflows and documentation were generated largely
+> autonomously and have not been reviewed line by line by a human. It is a
+> working basis of the research group. Do not use it in production or in any
+> clinical setting.
+
 **{{IG_TITLE_DE}}**
 
 FHIR Implementation Guide of the MiHUB project. German is the default language of the guide and the binding text. English is a complete translation.

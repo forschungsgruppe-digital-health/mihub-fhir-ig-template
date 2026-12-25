@@ -1,5 +1,12 @@
 # mihub-fhir-ig-template
 
+> **Not for production use — AI-generated working basis.** This template repository was
+> created by *vibe coding* with an AI coding agent, not by *augmented coding*:
+> the content, scripts, workflows and documentation were generated largely
+> autonomously and have not been reviewed line by line by a human. It is a
+> working basis of the research group. Do not use it in production or in any
+> clinical setting.
+
 Template repository for the FHIR Implementation Guides of MiHUB. It holds three things:
 
 1. the **skeleton of an IG**: configuration, German pages with a complete English translation, example profile, RuleSets for licence notices,
