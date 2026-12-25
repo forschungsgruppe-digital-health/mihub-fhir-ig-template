@@ -48,7 +48,7 @@ The second validation run reports and does not fail a pull request by default. `
 | Thing | State |
 | --- | --- |
 | Publication to `https://mihub.digital/fhir` (`go-publish`) | not built. Needed before the first formal publication. The canonical host has not been confirmed |
-| Preview of branches on GitHub Pages | not built. The rendered guide is the artifact `ig-site` of a run |
+| Preview of branches on GitHub Pages | not built. The rendered guide is the artifact `ig-site` of a run. The job `pages` of `ig-build.yml` publishes the build of `main` on GitHub Pages once Pages is switched on with the source "GitHub Actions". That page is the continuous build and not a release |
 | Comparison with the previous version, gate "0 new errors against main" | not built. The gate is an absolute limit, default 0 errors |
 | Link check of the rendered guide | the IG Publisher reports broken links in the QA report. They do not fail the build |
 | Sync of scripts from the template into existing IGs | not built. Copy changed scripts by hand until then |

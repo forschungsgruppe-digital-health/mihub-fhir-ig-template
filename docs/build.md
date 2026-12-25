@@ -31,6 +31,8 @@ GitHub Actions are pinned to the commit of a release tag. The commits were read 
 | ruby/setup-ruby | 1.349.0 | `d04e0ade5751d863a3a446549819cebffb0a6973` |
 | actions/upload-artifact | 7.0.2 | `cf430e030ddbb5b0abf93d22962f4752f3646cd9` |
 | actions/download-artifact | 8.0.2 | `9000827ccba6bdab643e8b6fd33ac0654aef8333` |
+| actions/upload-pages-artifact | 5.0.1 | `184611a949513b20f61dfa428290541c8711cfdf` |
+| actions/deploy-pages | 5.0.1 | `368f82528645a54fb793d4d04e342629a3f51346` |
 | googleapis/release-please-action | 5.0.4 | `27f1e904f8f8f51ba798e71484ab92895a74d0dc` |
 | Gefyra/fhir-pkg-tool | 0.5.1 | `9ca059549c231632f39840981d0dea5b44206aa3` |
 

@@ -29,3 +29,45 @@ jobs:
     uses: forschungsgruppe-digital-health/mihub-fhir-ig-template/.github/workflows/ci_validation.yml@{{TEMPLATE_REF}} # {{TEMPLATE_VERSION}}
     with:
       pre-sushi-command: bash scripts/prepare-build.sh
+
+  # Publishes the rendered guide of main on GitHub Pages. The job does nothing
+  # until Pages is switched on with the source "GitHub Actions" in the
+  # repository settings. The page shows the continuous build, not a release.
+  pages:
+    name: Publish main on GitHub Pages
+    needs: build
+    if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Check that GitHub Pages is switched on
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          type="$(gh api "repos/${GITHUB_REPOSITORY}/pages" --jq '.build_type' 2>/dev/null || true)"
+          if [ "${type}" = "workflow" ]; then
+            echo "enabled=true" >> "${GITHUB_OUTPUT}"
+          else
+            echo "enabled=false" >> "${GITHUB_OUTPUT}"
+            echo "::notice::GitHub Pages is not switched on with the source GitHub Actions. Nothing is published."
+          fi
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: ${{ steps.pages.outputs.enabled == 'true' }}
+        with:
+          name: ig-site
+          path: site
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: ${{ steps.pages.outputs.enabled == 'true' }}
+        with:
+          path: site
+      - id: deploy
+        if: ${{ steps.pages.outputs.enabled == 'true' }}
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
