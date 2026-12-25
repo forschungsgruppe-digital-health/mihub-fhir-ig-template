@@ -1,0 +1,9 @@
+# Canonical author names for git log, git shortlog and git blame (git help mailmap).
+# GitHub does not evaluate this file.
+#
+# Commits made with an AI coding agent as author "Claude" are shown under the
+# maintainer who instructed them and is responsible for them (decision of the
+# maintainer, 2026-12-25). The AI contribution stays visible through the
+# Co-Authored-By trailer of each commit and in AI_USAGE.md.
+Marcel Susky <marcel.susky@tu-dresden.de> <31925243+msusky@users.noreply.github.com>
+Marcel Susky <marcel.susky@tu-dresden.de> Claude <noreply@anthropic.com>
