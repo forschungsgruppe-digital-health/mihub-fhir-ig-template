@@ -1,6 +1,6 @@
 # Conventions
 
-`node scripts/convention-check.mjs` checks the rules marked C1 to C12. Run SUSHI first.
+`node scripts/convention-check.mjs` checks the rules marked C1 to C13. Run SUSHI first.
 
 ## Identifiers (C8, C9)
 
@@ -31,11 +31,15 @@ The rule follows the European pattern. The prefix `MiHUB` takes the place of `EH
 
 A resource whose canonical lies outside the canonical of the IG needs an entry under `special-url` in `sushi-config.yaml`.
 
-## Versions (C2, C5)
+## Versions (C2, C5, C13)
 
 SemVer. Pre-releases are `-alpha.N`, `-ballot.N` and `-rc.N` and nothing else, so that versions sort correctly. Release Please writes the version. While the major version is 0, a breaking change raises the minor version.
 
 Dependencies carry exact versions. `current`, `latest`, `dev` and `x` ranges fail the check.
+
+Every artifact states its version algorithm (SemVer) through the extension `artifact-versionAlgorithm`. The RuleSets `Publisher` and `PublisherInstance` set it.
+
+Every PlanDefinition and ActivityDefinition carries `url`, `version`, `title` and `description` (C13). That is the minimum of the shareable profiles of CRMI. The guide does not depend on CRMI. `insert DefinitionVersion` sets the version, and Release Please raises it.
 
 ## Language (C4, C7)
 

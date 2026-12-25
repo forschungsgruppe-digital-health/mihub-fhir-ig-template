@@ -8,6 +8,7 @@
       "initial-version": "0.1.0",
       "extra-files": [
         { "type": "generic", "path": "sushi-config.yaml" },
+        { "type": "generic", "path": "input/fsh/rulesets/metadata.fsh" },
         { "type": "generic", "path": "CITATION.cff" }
       ]
     }

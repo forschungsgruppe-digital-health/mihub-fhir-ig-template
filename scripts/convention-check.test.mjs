@@ -142,6 +142,14 @@ test("C12 guards workflows", () => {
   assert.deepEqual(check(repo({ ".github/workflows/build.yml": wf("./.github/workflows/ci_build.yml") })).errors, []);
 });
 
+test("C13 asks for the minimum of definitions", () => {
+  const f = "fsh-generated/resources/PlanDefinition-p.json";
+  const pd = (o) => repo({ [f]: JSON.stringify({ resourceType: "PlanDefinition", id: "mihub-pd-core-plan", url: "https://mihub.digital/fhir/demo/PlanDefinition/mihub-pd-core-plan", version: "0.1.0", title: "Plan", description: "Plan", ...o }) });
+  assert.deepEqual(check(pd({})).errors, []);
+  for (const key of ["version", "title", "description"]) assert.deepEqual(rules(pd({ [key]: undefined })), ["C13"], key);
+  assert.deepEqual(rules(pd({ version: "0.0.9" })), ["C13"]);
+});
+
 test("generated-resource rules are reported as skipped without SUSHI output", () => {
   const root = repo();
   fs.rmSync(path.join(root, "fsh-generated"), { recursive: true });

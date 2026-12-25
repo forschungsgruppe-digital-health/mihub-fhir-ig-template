@@ -29,6 +29,8 @@
 //       active member of that Global Patient Set release
 //   C12 workflows pin actions to a commit and never call a workflow or
 //       action of the Medical Informatics Initiative
+//   C13 every PlanDefinition and ActivityDefinition states url, version, title
+//       and description, and its version equals the version of the IG
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -210,7 +212,7 @@ export function check(root, { gpsFile = process.env.SNOMED_GPS_FILE } = {}) {
   if (!exists("input/translations/en/includes/menu.xml")) err("C7", "input/translations/en/includes/menu.xml is missing");
   if (cfg.id && !exists(`input/translations/en/ImplementationGuide-${cfg.id}.po`)) err("C7", `input/translations/en/ImplementationGuide-${cfg.id}.po is missing`);
 
-  // C8 to C11 on generated resources
+  // C8 to C11 and C13 on generated resources
   const allow = readAllowlist(path.join(root, "terminology/snomed-gps-allowlist.txt"));
   if (gpsFile) {
     const gps = readGps(gpsFile);
@@ -230,7 +232,7 @@ export function check(root, { gpsFile = process.env.SNOMED_GPS_FILE } = {}) {
     }
   };
   const generated = "fsh-generated/resources";
-  if (!exists(generated)) skipped.push("C8, C9, C10, C11 on generated resources: run SUSHI first");
+  if (!exists(generated)) skipped.push("C8, C9, C10, C11, C13 on generated resources: run SUSHI first");
   else {
     for (const file of listFiles(root, (f) => f.endsWith(".json"), generated)) {
       let json;
@@ -257,6 +259,10 @@ export function check(root, { gpsFile = process.env.SNOMED_GPS_FILE } = {}) {
       }
       checkSnomed(file, json, isConformance);
       if (isConformance) checkNotices(file, json);
+      if (type === "PlanDefinition" || type === "ActivityDefinition") {
+        for (const key of ["url", "version", "title", "description"]) if (!json[key]) err("C13", `${file}: ${key} is missing`);
+        if (json.version && json.version !== cfg.version) err("C13", `${file}: version "${json.version}" differs from the version "${cfg.version}" of the IG (insert DefinitionVersion)`);
+      }
     }
   }
   for (const file of listFiles(root, (f) => f.endsWith(".json"), "input/resources")) {
