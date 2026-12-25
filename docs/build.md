@@ -19,7 +19,20 @@ The build ends with an error when the IG Publisher reports one or more errors.
 | SUSHI | 3.21.1 | https://www.npmjs.com/package/fsh-sushi |
 | Jekyll | 4.4.1 | https://rubygems.org/gems/jekyll |
 | HL7 Java validator | 6.5.7 | https://github.com/hapifhir/org.hl7.fhir.core/releases/tag/6.5.7 |
-| Gefyra/fhir-pkg-tool | 0.5.0 | https://github.com/Gefyra/fhir-pkg-tool |
+| Gefyra/fhir-pkg-tool | 0.5.1 | https://github.com/Gefyra/fhir-pkg-tool, tag checked on 2026-12-25 |
+
+GitHub Actions are pinned to the commit of a release tag. The commits were read with `git ls-remote` from the repository of each action on 2026-12-25.
+
+| Action | Version | Commit |
+| --- | --- | --- |
+| actions/checkout | 7.0.1 | `3d3c42e5aac5ba805825da76410c181273ba90b1` |
+| actions/setup-node | 7.2.0 | `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce` |
+| actions/setup-java | 6.3.0 | `d1374f8ac74474200d16ef8ecee22c7ae7a51880` |
+| ruby/setup-ruby | 1.349.0 | `d04e0ade5751d863a3a446549819cebffb0a6973` |
+| actions/upload-artifact | 7.0.2 | `cf430e030ddbb5b0abf93d22962f4752f3646cd9` |
+| actions/download-artifact | 8.0.2 | `9000827ccba6bdab643e8b6fd33ac0654aef8333` |
+| googleapis/release-please-action | 5.0.4 | `27f1e904f8f8f51ba798e71484ab92895a74d0dc` |
+| Gefyra/fhir-pkg-tool | 0.5.1 | `9ca059549c231632f39840981d0dea5b44206aa3` |
 
 The versions are in `scripts/toolchain.env` for local builds and in the `env:` blocks of the reusable workflows of `mihub-fhir-ig-template`. In an IG repository the workflows decide. Raise a version in the template repository, not in an IG.
 
