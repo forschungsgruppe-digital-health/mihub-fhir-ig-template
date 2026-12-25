@@ -17,7 +17,9 @@
 //       .github/fhir-settings.json trusts exactly that URL
 //   C7  every German page has an English page of the same name, and the
 //       .po file is named after the id of the IG
-//   C8  resource ids follow mihub-<kind>-<module>-<name>, at most 64 characters
+//   C8  resource ids follow mihub-<kind>-<module>-<name>, at most 64 characters.
+//       Logical models follow MiHUB<Module><Name> without hyphens, and name,
+//       url and type end with the id
 //   C9  canonical URLs of the resources start with the canonical of the IG
 //   C10 every artifact with codes of SNOMED CT, LOINC, ICD-10-GM, OPS or
 //       ICD-O-3
@@ -27,6 +29,8 @@
 //       active member of that Global Patient Set release
 //   C12 workflows pin actions to a commit and never call a workflow or
 //       action of the Medical Informatics Initiative
+//   C13 every PlanDefinition and ActivityDefinition states url, version, title
+//       and description, and its version equals the version of the IG
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -47,13 +51,26 @@ const PLACEHOLDER = /\{\{[A-Z][A-Z0-9_]*\}\}/;
 
 // kind -> resource types that may carry it
 export const KINDS = {
-  pr: ["StructureDefinition"], ext: ["StructureDefinition"], lm: ["StructureDefinition"],
+  pr: ["StructureDefinition"], ext: ["StructureDefinition"],
   vs: ["ValueSet"], cs: ["CodeSystem"], cm: ["ConceptMap"], sm: ["StructureMap"],
   pd: ["PlanDefinition"], ad: ["ActivityDefinition"], qst: ["Questionnaire"],
   cps: ["CapabilityStatement"], od: ["OperationDefinition"], exa: null,
 };
 const CONFORMANCE = new Set(Object.values(KINDS).flat().filter(Boolean));
 const ID = new RegExp(`^mihub-(${Object.keys(KINDS).join("|")})-[a-z0-9]+(-[a-z0-9]+)+$`);
+// Logical models use one UpperCamelCase word as id, name and root of the element
+// paths, like the models of the EHDS and of HL7 Europe. Invariant eld-20 allows
+// only letters and digits in the first part of an element path.
+const LOGICAL_ID = /^MiHUB([A-Z][a-z0-9]+)([A-Z][A-Za-z0-9]*)$/;
+
+/** Problems of the names of a logical model. Empty when they follow the rule. */
+export function logicalModelErrors(json) {
+  const out = []; const id = json.id ?? "";
+  if (!LOGICAL_ID.test(id)) out.push(`id "${id}" of a logical model does not follow MiHUB<Module><Name>`);
+  if (json.name !== id) out.push(`name "${json.name}" of the logical model must equal the id "${id}"`);
+  for (const key of ["url", "type"]) if ((json[key] ?? "").split("/").pop() !== id) out.push(`${key} "${json[key]}" of the logical model must end with the id "${id}"`);
+  return out;
+}
 
 /** Reads the parts of sushi-config.yaml the check needs. Line based, no YAML library. */
 export function readSushiConfig(text) {
@@ -195,7 +212,7 @@ export function check(root, { gpsFile = process.env.SNOMED_GPS_FILE } = {}) {
   if (!exists("input/translations/en/includes/menu.xml")) err("C7", "input/translations/en/includes/menu.xml is missing");
   if (cfg.id && !exists(`input/translations/en/ImplementationGuide-${cfg.id}.po`)) err("C7", `input/translations/en/ImplementationGuide-${cfg.id}.po is missing`);
 
-  // C8 to C11 on generated resources
+  // C8 to C11 and C13 on generated resources
   const allow = readAllowlist(path.join(root, "terminology/snomed-gps-allowlist.txt"));
   if (gpsFile) {
     const gps = readGps(gpsFile);
@@ -215,7 +232,7 @@ export function check(root, { gpsFile = process.env.SNOMED_GPS_FILE } = {}) {
     }
   };
   const generated = "fsh-generated/resources";
-  if (!exists(generated)) skipped.push("C8, C9, C10, C11 on generated resources: run SUSHI first");
+  if (!exists(generated)) skipped.push("C8, C9, C10, C11, C13 on generated resources: run SUSHI first");
   else {
     for (const file of listFiles(root, (f) => f.endsWith(".json"), generated)) {
       let json;
@@ -225,13 +242,14 @@ export function check(root, { gpsFile = process.env.SNOMED_GPS_FILE } = {}) {
       const isConformance = CONFORMANCE.has(type);
       if (id.length > 64) err("C8", `${file}: id is longer than 64 characters`);
       const m = id.match(ID);
-      if (!m) err("C8", `${file}: id "${id}" does not follow mihub-<kind>-<module>-<name>`);
+      if (type === "StructureDefinition" && json.kind === "logical") logicalModelErrors(json).forEach((e) => err("C8", `${file}: ${e}`));
+      else if (!m) err("C8", `${file}: id "${id}" does not follow mihub-<kind>-<module>-<name>`);
       else {
         const kind = m[1];
         if (isConformance && !KINDS[kind]?.includes(type)) err("C8", `${file}: kind "${kind}" does not fit ${type}`);
         if (!isConformance && kind !== "exa") err("C8", `${file}: ${type} is an instance and needs the kind "exa"`);
         if (type === "StructureDefinition") {
-          const want = json.type === "Extension" ? "ext" : json.kind === "logical" ? "lm" : "pr";
+          const want = json.type === "Extension" ? "ext" : "pr";
           if (kind !== want) err("C8", `${file}: this StructureDefinition needs the kind "${want}"`);
         }
       }
@@ -241,6 +259,10 @@ export function check(root, { gpsFile = process.env.SNOMED_GPS_FILE } = {}) {
       }
       checkSnomed(file, json, isConformance);
       if (isConformance) checkNotices(file, json);
+      if (type === "PlanDefinition" || type === "ActivityDefinition") {
+        for (const key of ["url", "version", "title", "description"]) if (!json[key]) err("C13", `${file}: ${key} is missing`);
+        if (json.version && json.version !== cfg.version) err("C13", `${file}: version "${json.version}" differs from the version "${cfg.version}" of the IG (insert DefinitionVersion)`);
+      }
     }
   }
   for (const file of listFiles(root, (f) => f.endsWith(".json"), "input/resources")) {

@@ -1,6 +1,6 @@
 # Conventions
 
-`node scripts/convention-check.mjs` checks the rules marked C1 to C12. Run SUSHI first.
+`node scripts/convention-check.mjs` checks the rules marked C1 to C13. Run SUSHI first.
 
 ## Identifiers (C8, C9)
 
@@ -10,16 +10,36 @@
 | Canonical | `https://mihub.digital/fhir/<slug>` (C3) | |
 | Resource id | `mihub-<kind>-<module>-<name>`, lowercase, at most 64 characters | `mihub-pr-screening-smoking-status` |
 | Resource name | English, `MiHUB_<KIND>_<Module>_<Name>` | `MiHUB_PR_Screening_SmokingStatus` |
+| Logical model | `MiHUB<Module><Name>` in UpperCamelCase without separators. Id, name and the last part of `url` and `type` are the same word | `MiHUBScreeningDataElements` |
 
-Kinds: `pr` profile, `ext` extension, `lm` logical model, `vs` ValueSet, `cs` CodeSystem, `cm` ConceptMap, `sm` StructureMap, `pd` PlanDefinition, `ad` ActivityDefinition, `qst` Questionnaire, `cps` CapabilityStatement, `od` OperationDefinition, `exa` example and every other instance.
+Kinds: `pr` profile, `ext` extension, `vs` ValueSet, `cs` CodeSystem, `cm` ConceptMap, `sm` StructureMap, `pd` PlanDefinition, `ad` ActivityDefinition, `qst` Questionnaire, `cps` CapabilityStatement, `od` OperationDefinition, `exa` example and every other instance.
+
+### Why logical models differ
+
+The id of a logical model becomes the first part of every element path. The invariant `eld-20` of FHIR allows only letters and digits there. An id with hyphens gives one warning per element.
+
+| Source | Identifier of a logical model | Hyphens in the element path |
+| --- | --- | --- |
+| EHDS models of Xt-EHR (`xtehr.eu.ehds.models` 1.0.0) | `EHDSCarePlan`. Id, name, `url` and `type` end with the same word | no |
+| HL7 Europe, the FHIR side of the EEHRxF (`hl7.fhir.eu.laboratory` 0.1.1, `hl7.fhir.eu.hdr` 0.1.0-ballot, `cancer-common` 1.0.0-ballot) | `LabReport`, `CancerStage`. The final guides hold no models of their own and use the EHDS models | no |
+| xShare (`hl7-eu/xshare-careplan` 0.1.0) | `CarePlanXShare` | no |
+| Medical Informatics Initiative | `mii-lm-<module>`. Several modules set `type` to a separate word such as `Person` | partly |
+| gematik | no common pattern, for example `GEM-ERP-LOG-MedicationDispense` and `VSDDatensatzGKV` | partly |
+| KBV MIO | the nine packages checked hold no logical models | |
+
+The rule follows the European pattern. The prefix `MiHUB` takes the place of `EHDS`. Checked on 2026-12-25 in the packages of https://packages.fhir.org and in the repositories of the publishers.
 
 A resource whose canonical lies outside the canonical of the IG needs an entry under `special-url` in `sushi-config.yaml`.
 
-## Versions (C2, C5)
+## Versions (C2, C5, C13)
 
 SemVer. Pre-releases are `-alpha.N`, `-ballot.N` and `-rc.N` and nothing else, so that versions sort correctly. Release Please writes the version. While the major version is 0, a breaking change raises the minor version.
 
 Dependencies carry exact versions. `current`, `latest`, `dev` and `x` ranges fail the check.
+
+Every artifact states its version algorithm (SemVer) through the extension `artifact-versionAlgorithm`. The RuleSets `Publisher` and `PublisherInstance` set it.
+
+Every PlanDefinition and ActivityDefinition carries `url`, `version`, `title` and `description` (C13). That is the minimum of the shareable profiles of CRMI. The guide does not depend on CRMI. `insert DefinitionVersion` sets the version, and Release Please raises it.
 
 ## Language (C4, C7)
 

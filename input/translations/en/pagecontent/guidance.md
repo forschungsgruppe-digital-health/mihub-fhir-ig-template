@@ -7,7 +7,7 @@ This page describes rules that apply to all profiles of this guide.
 
 ### Identifiers
 
-Resources of this guide carry identifiers of the form `mihub-<kind>-<module>-<name>`. Names of resources, identifiers and elements are English. Titles and descriptions are German and have an English translation.
+Resources of this guide carry identifiers of the form `mihub-<kind>-<module>-<name>`. Logical models carry identifiers of the form `MiHUB<Module><Name>` without separators, like the models of the EHDS and of HL7 Europe. Names of resources, identifiers and elements are English. Titles and descriptions are German and have an English translation.
 
 ### Relation to other specifications
 
